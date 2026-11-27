@@ -61,6 +61,14 @@ type
     /// <summary>Proves a second redirect, even within the origin, is refused: a loop cannot keep re-sending the token.</summary>
     [Test]
     procedure SecondRedirectIsRefused;
+    /// <summary>
+    ///   Proves the API request never answers a 401 NTLM or Negotiate challenge from a host that is not local
+    ///   (127.0.0.2) with the user's Windows logon: no request carries an Authorization header.  With the RTL's
+    ///   default (UseDefaultCredentials True) WinHTTP's automatic logon policy is LOW, and the credentials go to any
+    ///   host that asks (GITLAKRTL finding D18; this public project cannot link GITLAKRTL's fix).
+    /// </summary>
+    [Test]
+    procedure NoAutomaticWindowsLogonToAnotherHost;
   end;
 
 implementation
@@ -84,11 +92,18 @@ type
     /// <param name="AResponse">The response text.</param>
     /// <returns>ExecuteApiRequest's result.</returns>
     function Post( const ABaseURL: string; out AStatus: Integer; out AResponse: string ): Boolean;
+    /// <summary>Calls ExecuteApiRequest with no headers, so no Authorization of its own.</summary>
+    /// <param name="ABaseURL">The base URL.</param>
+    /// <param name="AStatus">The status code received.</param>
+    /// <param name="AResponse">The response text.</param>
+    /// <returns>ExecuteApiRequest's result.</returns>
+    function PostWithoutToken( const ABaseURL: string; out AStatus: Integer; out AResponse: string ): Boolean;
   end;
 
   /// <summary>
-  ///   A one-thread HTTP/1.1 server on 127.0.0.1: /a answers 302 to RedirectTo (or 200 when RedirectTo is empty),
-  ///   anything else 200.  Every request's header block is recorded.
+  ///   A one-thread HTTP/1.1 server on 127.0.0.1 (or another loopback address): /a answers 302 to RedirectTo (or 200
+  ///   when RedirectTo is empty), anything else 200; when Challenge is set, a request without an Authorization header
+  ///   gets a 401 carrying Challenge as its WWW-Authenticate instead.  Every request's header block is recorded.
   /// </summary>
   TMiniHttpServer = class( TThread )
   private
@@ -102,13 +117,19 @@ type
     FLock: TCriticalSection;
     /// <summary>Location sent in answer to /a; empty for a 200.</summary>
     FRedirectTo: string;
+    /// <summary>WWW-Authenticate value for a request without Authorization; '' for no challenge.</summary>
+    FChallenge: string;
   protected
     /// <summary>Accepts and answers connections until the listening socket is closed.</summary>
     procedure Execute; override;
   public
     /// <summary>Opens the listening socket on 127.0.0.1 and starts the thread.</summary>
     /// <exception cref="EOSError">The socket could not be opened or bound.</exception>
-    constructor Create;
+    constructor Create; overload;
+    /// <summary>Opens the listening socket on AAddress and starts the thread.</summary>
+    /// <param name="AAddress">The IPv4 address to listen on, dotted (a loopback address).</param>
+    /// <exception cref="EOSError">The socket could not be opened or bound.</exception>
+    constructor Create( const AAddress: AnsiString ); overload;
     /// <summary>Closes the socket and waits for the thread.</summary>
     destructor Destroy; override;
     /// <summary>Starts the thread once construction has succeeded.</summary>
@@ -124,6 +145,8 @@ type
     property Port: Word read FPort;
     /// <summary>Where /a redirects to; empty for a 200.</summary>
     property RedirectTo: string read FRedirectTo write FRedirectTo;
+    /// <summary>WWW-Authenticate value for a request without Authorization; '' (the default) for no challenge.</summary>
+    property Challenge: string read FChallenge write FChallenge;
   end;
 
 function TApiProbe.Post( const ABaseURL: string; out AStatus: Integer; out AResponse: string ): Boolean;
@@ -132,7 +155,17 @@ begin
     [ TNameValuePair.Create( 'Authorization', 'Bearer test-token' ) ], AResponse, AStatus );
 end;
 
+function TApiProbe.PostWithoutToken( const ABaseURL: string; out AStatus: Integer; out AResponse: string ): Boolean;
+begin
+  Result := ExecuteApiRequest( 'POST', ABaseURL, '/a', '{}', [], AResponse, AStatus );
+end;
+
 constructor TMiniHttpServer.Create;
+begin
+  Create( '127.0.0.1' );
+end;
+
+constructor TMiniHttpServer.Create( const AAddress: AnsiString );
 var
   lData: TWSAData;
   lAddr: TSockAddrIn;
@@ -148,7 +181,7 @@ begin
     RaiseLastOSError;
   lAddr := Default( TSockAddrIn );
   lAddr.sin_family := AF_INET;
-  lAddr.sin_addr.S_addr := htonl( INADDR_LOOPBACK );
+  lAddr.sin_addr.S_addr := inet_addr( PAnsiChar( AAddress ) );
   if ( bind( FListen, PSockAddr( @lAddr )^, SizeOf( lAddr ) ) <> 0 ) or ( listen( FListen, 4 ) <> 0 ) then
     RaiseLastOSError;
   lLen := SizeOf( lAddr );
@@ -239,7 +272,10 @@ begin
         FLock.Leave;
       end;
       var lReply: AnsiString;
-      if ( FRedirectTo <> '' ) and lHead.Contains( ' /a ' ) then
+      if ( FChallenge <> '' ) and not LowerCase( lHead ).Contains( #10'authorization:' ) then
+        lReply := AnsiString( 'HTTP/1.1 401 Unauthorized'#13#10'WWW-Authenticate: ' + FChallenge +
+          #13#10'Content-Length: 0'#13#10'Connection: close'#13#10#13#10 )
+      else if ( FRedirectTo <> '' ) and lHead.Contains( ' /a ' ) then
         lReply := AnsiString( 'HTTP/1.1 302 Found'#13#10'Location: ' + FRedirectTo +
           #13#10'Content-Length: 0'#13#10'Connection: close'#13#10#13#10 )
       else
@@ -348,6 +384,32 @@ begin
   finally
     lProbe.Free;
     lApi.Free;
+  end;
+end;
+
+procedure TTestApiRedirect.NoAutomaticWindowsLogonToAnotherHost;
+var
+  lStatus: Integer;
+  lResponse: string;
+begin
+  for var lChallenge in [ 'NTLM', 'Negotiate' ] do
+  begin
+    var lApi: TMiniHttpServer := nil;
+    var lProbe: TApiProbe := nil;
+    try
+      lApi := TMiniHttpServer.Create( '127.0.0.2' );
+      lApi.Challenge := lChallenge;
+      lProbe := TApiProbe.Create( FSandbox.ConfigFile );
+      lProbe.PostWithoutToken( Format( 'http://127.0.0.2:%d', [ lApi.Port ] ), lStatus, lResponse );
+      Assert.IsTrue( lApi.RequestCount > 0, 'The server was not reached; response: ' + lResponse );
+      for var lIndex := 0 to lApi.RequestCount - 1 do
+        Assert.DoesNotContain( LowerCase( lApi.Request( lIndex ) ), #10'authorization:',
+          lChallenge + ': Windows logon credentials were sent to a host that is not local' );
+      Assert.AreEqual( 401, lStatus, lChallenge + ': the challenge is the answer' );
+    finally
+      lProbe.Free;
+      lApi.Free;
+    end;
   end;
 end;
 

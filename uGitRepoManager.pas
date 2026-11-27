@@ -2897,6 +2897,9 @@ begin
   // Never follow a redirect: the RTL would replay the Authorization token to whatever host it points at (GITLAKRTL
   // finding D2; this public project cannot link GITLAKRTL's fix).  A 3xx is reported to the caller instead.
   AClient.HandleRedirects := False;
+  // Never answer an NTLM or Negotiate challenge with the user's Windows logon: with the default (True) WinHTTP's
+  // automatic logon policy is LOW, so any host that asks gets it (GITLAKRTL finding D18).  GitHub uses the token.
+  AClient.UseDefaultCredentials := False;
   AClient.ConnectionTimeout := 15000;
   AClient.ResponseTimeout := 30000;
 

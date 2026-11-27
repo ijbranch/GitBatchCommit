@@ -240,7 +240,7 @@ For complex merges requiring manual review, use an external Git client instead.
 
 ### GitHub
 
-- **GitHub > Settings** — enter your username and personal access token (generate at github.com/settings/tokens, needs `repo` scope, plus `delete_repo` if you want Delete Selected to remove GitHub repositories).  Enter both or neither: a username without a token, or the reverse, is refused
+- **GitHub > Settings** — enter your username and personal access token (generate at github.com/settings/tokens, needs `repo` scope, plus `delete_repo` if you want Delete Selected to remove GitHub repositories).  Enter both or neither: a username without a token, or the reverse, is refused  GitHub is reached with that token only: your Windows sign-in is never sent to any server, so a network proxy that requires Windows sign-in may refuse the request (not tested).
 - **GitHub > Initialise & Push to GitHub** — creates a new GitHub repo and pushes your local code to it, in the background (see [Initialising a New Repository](#initialising-a-new-repository))
 - **GitHub > Migrate Selected Repository to GitHub** — moves the selected repository from Codeberg (or another host) onto GitHub
 

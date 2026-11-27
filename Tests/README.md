@@ -1,6 +1,6 @@
 # GitBatchCommitTests
 
-DUnitX suite for `..\uGitRepoManager.pas` (`TGitRepoManager` and the unit's standalone routines).  131 tests in 13 fixtures.
+DUnitX suite for `..\uGitRepoManager.pas` (`TGitRepoManager` and the unit's standalone routines).  138 tests in 14 fixtures.
 
 ## Running
 
