@@ -144,8 +144,8 @@
         <VerInfo_MajorVer>1</VerInfo_MajorVer>
         <VerInfo_MinorVer>9</VerInfo_MinorVer>
         <VerInfo_Release>2</VerInfo_Release>
-        <VerInfo_Build>154</VerInfo_Build>
-        <VerInfo_Keys>FileDescription=GitBatchCommit;FileVersion=1.9.2.154;ProgramID=com.embarcadero.GitBatchCommit;ProductName=GitBatchCommit;ProductVersion=1.9.2.154</VerInfo_Keys>
+        <VerInfo_Build>155</VerInfo_Build>
+        <VerInfo_Keys>FileDescription=GitBatchCommit;FileVersion=1.9.2.155;ProgramID=com.embarcadero.GitBatchCommit;ProductName=GitBatchCommit;ProductVersion=1.9.2.155</VerInfo_Keys>
         <VerInfo_AutoIncVersion>true</VerInfo_AutoIncVersion>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_2)'!=''">
@@ -171,8 +171,8 @@
         <VerInfo_MajorVer>1</VerInfo_MajorVer>
         <VerInfo_MinorVer>9</VerInfo_MinorVer>
         <VerInfo_Release>2</VerInfo_Release>
-        <VerInfo_Build>94</VerInfo_Build>
-        <VerInfo_Keys>FileDescription=GitBatchCommit;FileVersion=1.9.2.94;ProgramID=com.embarcadero.GitBatchCommit;ProductName=GitBatchCommit;ProductVersion=1.9.2.94</VerInfo_Keys>
+        <VerInfo_Build>95</VerInfo_Build>
+        <VerInfo_Keys>FileDescription=GitBatchCommit;FileVersion=1.9.2.95;ProgramID=com.embarcadero.GitBatchCommit;ProductName=GitBatchCommit;ProductVersion=1.9.2.95</VerInfo_Keys>
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
         <VerInfo_AutoIncVersion>true</VerInfo_AutoIncVersion>
         <VerInfo_Locale>1033</VerInfo_Locale>

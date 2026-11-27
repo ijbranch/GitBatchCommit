@@ -16,3 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - (2026-11-19) **Every test is checked for leaks under FastMM5** (Ian) — `GitBatchCommitTests.dpr`, `GitBatchCommitTests.dproj`, `Test.GitRepoManager.Parallel.pas`.  FastMM5 was already first; the runner is now `GllDUnitX.SuiteRunner.RunGllSuite` (a warm-up pass, a measured pass with a FastMM5 leak monitor on every test, a re-run of each flagged test), as in GITLAKLib and the DBiWorkflow suites, and `D:\gllDUnitX\Source\Gll` joins the unit search path.  Kept: both discovery mechanisms, `FailsOnNoAsserts`, strict strings, the `<exe>-results.xml` default and the estate exit codes (confirmed leaks now count as failures).  The first run flagged `TTestParallelRefresh`, whose `TearDown` kept the repository paths in `FRepos`; it now clears them.  137 of 137 pass with no leak.
 
+### Fixed
+
+- (2026-11-28) **The loopback test server could hang a test run** — `Test.GitRepoManager.Http.pas`.  `TMiniHttpServer.Execute` waited in `recv` with no timeout, so a connection the client opened and never used (a WinHTTP speculative or pooled one) would hold the thread, and `Destroy`, which waits for it, for ever.  Each accepted socket now has a 5-second `SO_RCVTIMEO`.  Found by the review of the same server in DelphiSBOM.
+

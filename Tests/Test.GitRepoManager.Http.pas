@@ -237,6 +237,9 @@ begin
     if lClient = INVALID_SOCKET then
       Exit;
     try
+      // A connection the client opens and never uses must not hold recv (and so Destroy) for ever.
+      var lTimeoutMs: Cardinal := 5000;
+      setsockopt( lClient, SOL_SOCKET, SO_RCVTIMEO, PAnsiChar( @lTimeoutMs ), SizeOf( lTimeoutMs ) );
       var lText: AnsiString := '';
       while Pos( AnsiString( #13#10#13#10 ), lText ) = 0 do
       begin
