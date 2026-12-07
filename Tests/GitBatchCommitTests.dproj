@@ -122,8 +122,8 @@
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
         <VerInfo_AutoIncVersion>true</VerInfo_AutoIncVersion>
         <VerInfo_Locale>3081</VerInfo_Locale>
-        <VerInfo_Build>45</VerInfo_Build>
-        <VerInfo_Keys>CompanyName=GITLAK Software;FileDescription=GitBatchCommit DUnitX test suite;FileVersion=1.0.0.45;InternalName=GitBatchCommitTests;LegalCopyright=(c) 2026 GITLAK Software;LegalTrademarks=;OriginalFilename=;ProductName=GitBatchCommitTests;ProductVersion=1.0.0.45;Comments=</VerInfo_Keys>
+        <VerInfo_Build>46</VerInfo_Build>
+        <VerInfo_Keys>CompanyName=GITLAK Software;FileDescription=GitBatchCommit DUnitX test suite;FileVersion=1.0.0.46;InternalName=GitBatchCommitTests;LegalCopyright=(c) 2026 GITLAK Software;LegalTrademarks=;OriginalFilename=;ProductName=GitBatchCommitTests;ProductVersion=1.0.0.46;Comments=</VerInfo_Keys>
     </PropertyGroup>
     <ItemGroup>
         <DelphiCompile Include="$(MainSource)">

@@ -88,7 +88,7 @@ begin
 
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
-  TStyleManager.TrySetStyle( 'Windows Modern MountainMist' );
+  TStyleManager.TrySetStyle( 'Aqua Light Slate' );
   Application.Title := 'Git Batch Commit';
   Application.CreateForm(TMainForm, MainForm);
   Application.Run;
